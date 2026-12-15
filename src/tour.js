@@ -20,6 +20,7 @@ const legsOfIndia=[
 let night=false,carry=0,fall=0,hitAt=-10,quiet=0,leafCloud,beam,glints,roadBirds=[],sounds={},reflection,wet=[],lastDistrict='',routeClock=0;
 const recordings={bark:'assets/bark.ogg',moo:'assets/moo.mp3',birds:'assets/birds.mp3',impact:'assets/impact.mp3',splash:'assets/splash.mp3',temple:'assets/temple.mp3',duck:'assets/duck.mp3'};
 function decodeWild(){
+ recordings.cat='assets/cat.mp3';
  for(let [k,b64] of Object.entries(recordings)){
  fetch(b64).then(r=>r.arrayBuffer()).then(b=>context.decodeAudioData(b)).then(b=>sounds[k]=b).catch(()=>{})
  }}

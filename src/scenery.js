@@ -87,6 +87,8 @@ function cat(s){
  pipe(tail,coat,[[0,0,0],[.16,-.14,-.04],[.29,-.131,.062],[.35,.012,.09],[.303,.084,.104]],.032);
  joinPart(body);joinPart(tail);p.scale.setScalar(1.23);wildlife.push({p,s,tail,bird:false})
 }
+const heardCats=new WeakSet();
+let lastMeow=-Infinity;
 function sceneryTick(){
  horizonGroup.position.set(x,0,z);
  for(let {p,s,tail,bird} of wildlife){
@@ -94,6 +96,17 @@ function sceneryTick(){
  let side=bird?-1:1,u=road(s)+side*(width(s)+(bird?.24:.14));
  p.position.set(u,H(u,s)+.046,-s);p.rotation.y=clamp(atan2(x-u,z+s),-.78,.78);
  if(bird){tail.rotation.x=-.19+.064*sin(time*2);tail.scale.x=.93+.07*sin(time*2+s)}
- else tail.rotation.y=sin(time*3+s)*.63
+ else {
+   tail.rotation.y=sin(time*3+s)*.63;
+   if(mode==='ride' && save.sound && sounds.cat && context?.state==='running' &&
+      !heardCats.has(p) && context.currentTime-lastMeow>14){
+     const distance=Math.hypot(u-x,s+z);
+     if(distance<7){
+       sample('cat',.48-distance*.028,(u-x)/9,1);
+       heardCats.add(p);
+       lastMeow=context.currentTime;
+     }
+   }
+ }
  }
 }
