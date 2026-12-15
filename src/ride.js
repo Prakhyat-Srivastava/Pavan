@@ -29,7 +29,7 @@ function hud(){radioUpdate();lastDistrict="";
 function clearInput(){keys={};drag=null;document.querySelectorAll('.down').forEach(o=>o.classList.remove('down'))}
 function msg(text,seconds=3){$('note').textContent=text;$('note').style.opacity=1;notice=time+seconds}
 function pausePanel(help=false){
- let options=btn('auto', 'Autopilot · '+(save.auto?'On':'Off'))+btn('low','Graphics · '+(save.low?'Light':'Full'))+btn('dialogue','Voices · '+(save.dialogue===false?'Off':'On'));
+ let options=btn('auto', 'Autopilot · '+(save.auto?'On':'Off'))+btn('low','Graphics · '+(save.low?'Light':'High'))+btn('dialogue','Voices · '+(save.dialogue===false?'Off':'On'));
  let keysList=mobile?[['Arrows','Ride or walk'],['Sprint','Run or pedal faster'],['Walk','Park or return'],['Chai','Stop for a cup'],['Treat','Feed a dog'],['Camera','Take a selfie'],['Drag','Orbit camera'],['City name','Travel']]:[['WASD','Ride or walk'],['Shift','Run or sprint'],['Q','Park or return'],['E','Chai or talk'],['F','Feed a dog'],['C','Take a selfie'],['Space','Ring bell'],['M','Travel'],['T','Autopilot'],['B','Radio  ·  + / − volume'],['P','Hide controls'],['R','Return to road']];
  showPanel('<div class="eyebrow">पवन &nbsp; / &nbsp; '+(help?'Field guide':data()[0])+'</div><h2>'+(help?'How to ride':'A little breather')+'</h2><div class="options">'+options+'</div><div class="bindings">'+keysList.map(([key,desc])=>'<div><kbd>'+key+'</kbd>'+desc+'</div>').join('')+'</div><p>Find three brass sunflowers on each route. Each one adds a dog treat to your bag. Stop for chai to earn a postcard. Ring the bell to send a dog back to the roadside.</p><div class="row">'+btn('back',help?'Got it':'Resume','hot')+(help?'':btn('atlas','Routes')+btn('home','Title'))+'</div>',help?'help':'pause')
 }

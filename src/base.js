@@ -17,7 +17,7 @@ const cities=[
 ['Kochi','Fort Kochi','കൊച്ചി','Cantilevered fishing nets and palms over the backwaters.'],
 ['Chandigarh','Sukhna Lake','ਚੰਡੀਗੜ੍ਹ','A geometric city softened by the Shivalik foothills.']];
 let regions=[],renderer,scene,cam,world,sky,sun,bike,overlay=$('overlay'),mode='home',map=0,time=0,waterfront=false,flat=false,coast=false,modeBefore='home',busy=false;
-let save={distance:0,visits:[],stamps:[],sound:true,auto:false,low:mobile,city:0};
+let save={distance:0,visits:[],stamps:[],sound:true,auto:false,low:false,city:0};
 try{Object.assign(save,JSON.parse(localStorage.pavan1||'{}'))}catch{}
 function writeSave(){try{localStorage.pavan1=JSON.stringify(save)}catch{}}
 const data=()=>cities[map],is=(...ids)=>ids.includes(map);
