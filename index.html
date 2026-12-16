@@ -173,15 +173,15 @@ body:not(.mobile) #stamp{bottom:19%} #deck{pointer-events:auto} #song{pointer-ev
 <canvas id="game"></canvas>
 <div id="home"><canvas id="breeze"></canvas><button id="theme">♫ &nbsp; Play theme</button><section id="identity"><div class="mark">पवन</div><h1>Pavan</h1><div class="eyebrow">Prakhyat’s ride across India</div><div class="row"><button class="hot" id="start"></button><button id="choose"></button></div></section><div class="bot" id="foot"></div></div>
 <div id="buttons"></div>
-<img hidden id="safari" src="assets/safari.png.webp"><img hidden id="langur" src="assets/langur.png.webp"><img hidden id="salforest" src="assets/salforest.png.webp"><img hidden id="chaiShelf" src="assets/shelves.png.webp"><div id="hud" hidden><div id="pocket"><button id="walk">Walk · Q</button><span id="bag"></span><button id="snap" aria-label="Take selfie" title="Selfie · C"></button><button id="phone" aria-label="Family chat" title="Family chat">Family</button></div><button id="feed">Treat · F</button><section id="deck" aria-label="Pavan radio">
+<img hidden id="safari" data-src="assets/safari.png.webp"><img hidden id="langur" data-src="assets/langur.png.webp"><img hidden id="salforest" data-src="assets/salforest.png.webp"><img hidden id="chaiShelf" data-src="assets/shelves.png.webp"><div id="hud" hidden><div id="pocket"><button id="walk">Dismount · Q</button><span id="bag"></span><button id="snap" aria-label="Take selfie" title="Selfie · C"></button><button id="phone" aria-label="Family chat" title="Family chat">Family</button></div><button id="feed">Treat · F</button><section id="deck" aria-label="Pavan radio">
 <button id="radio" title="Play radio · B" aria-label="Play radio"><span class="cass"><i></i><i></i></span><span id="station">Radio</span></button>
 <div id="volume"><button id="quieter" aria-label="Volume down">−</button><output id="vol"></output><button id="louder" aria-label="Volume up">+</button></div>
 <button id="pilot" title="Autopilot · T" aria-pressed="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21 8 3m8 0 4 18M12 3v4m0 4v4m0 4v3"/></svg>Autopilot</button>
 <div id="song">Pavan · Sunflower Hills <time id="playTime">0:00</time><div id="progress"></div></div></section>
-<div id="travelLine" style="position:absolute;bottom:0;left:0;width:100%;height:3px;background:#ffce70;transform-origin:left"></div><button id="city"></button><div id="dial"><svg viewBox="0 0 136 136"><g fill="none" stroke-width="5" stroke-linecap="round" transform="rotate(135 68 68)"><circle cx="68" cy="68" r="59" stroke="#ffffff30" stroke-dasharray="278 400"/><circle id="arc" cx="68" cy="68" r="59" stroke="#ffcc63" stroke-dasharray="0 400"/></g></svg><div><b id="km">0</b><small>KM/H</small></div><span id="trip"></span></div><div id="note"></div><div id="splash"></div><button id="compass" data-action="atlas" title="Explore routes"><canvas id="miniMap" width="240" height="240"></canvas></button><div id="quick"></div><div id="rideHelp"><kbd>W</kbd> Pedal <kbd>A D</kbd> Steer <kbd>S</kbd> Brake <kbd>Shift</kbd> Sprint <kbd>Space</kbd> Bell <kbd>M</kbd> Routes</div><button id="stamp" class="hot" hidden>Stop for chai · E</button></div>
+<div id="travelLine" style="position:absolute;bottom:0;left:0;width:100%;height:3px;background:#ffce70;transform-origin:left"></div><button id="city"></button><div id="dial"><svg viewBox="0 0 136 136"><g fill="none" stroke-width="5" stroke-linecap="round" transform="rotate(135 68 68)"><circle cx="68" cy="68" r="59" stroke="#ffffff30" stroke-dasharray="278 400"/><circle id="arc" cx="68" cy="68" r="59" stroke="#ffcc63" stroke-dasharray="0 400"/></g></svg><div><b id="km">0</b><small>KM/H</small></div><span id="trip"></span></div><div id="note"></div><div id="splash"></div><button id="compass" data-action="atlas" title="Explore routes"><canvas id="miniMap" width="240" height="240"></canvas></button><div id="quick"></div><div id="rideHelp"><kbd>W</kbd> Pedal <kbd>A D</kbd> Steer <kbd>S</kbd> Hold to reverse <kbd>Shift</kbd> Sprint <kbd>Space</kbd> Bell <kbd>M</kbd> Routes</div><button id="stamp" class="hot" hidden>Stop for chai · E</button></div>
 <div id="touch" hidden></div><div id="overlay" hidden></div><div id="load"></div>
-<img hidden id="blooms" src="assets/blooms.png.webp"><img hidden id="tufts" src="assets/tufts.png.webp"><img hidden id="shops" src="assets/shops.png.webp"><img hidden id="facades" src="assets/facades.png.webp"><img hidden id="neem" src="assets/neem.png.webp"><img hidden id="cloudart" src="assets/e7d518cc.png.webp">
-<img hidden id="garland" src="assets/garland.png.webp"><img hidden id="ghatNight" src="assets/ghatNight.png.webp"><img hidden id="monuments" src="assets/monuments.png.webp"><img hidden id="heritage" src="assets/heritage.png.webp"><img hidden id="horizon" src="assets/horizon.png.webp"><img hidden id="groves" src="assets/groves.png.webp"><script defer src="three.js"></script>
+<img hidden id="blooms" data-src="assets/blooms.png.webp"><img hidden id="tufts" data-src="assets/tufts.png.webp"><img hidden id="shops" data-src="assets/shops.png.webp"><img hidden id="facades" data-src="assets/facades.png.webp"><img hidden id="neem" data-src="assets/neem.png.webp"><img hidden id="cloudart" data-src="assets/e7d518cc.png.webp">
+<img hidden id="garland" data-src="assets/garland.png.webp"><img hidden id="ghatNight" data-src="assets/ghatNight.png.webp"><img hidden id="monuments" data-src="assets/monuments.png.webp"><img hidden id="heritage" data-src="assets/heritage.png.webp"><img hidden id="horizon" data-src="assets/horizon.png.webp"><img hidden id="groves" data-src="assets/groves.png.webp"><script defer src="three.js"></script>
 <script defer src="src/base.js"></script>
 <script defer src="src/bike.js"></script>
 <script defer src="src/places.js"></script>
@@ -199,11 +199,11 @@ body:not(.mobile) #stamp{bottom:19%} #deck{pointer-events:auto} #song{pointer-ev
 <script defer src="src/traffic.js"></script>
 <script defer src="src/aarti.js"></script>
 <script defer src="src/connector.js"></script>
-<script defer src="src/reserve.js"></script>
+<script defer src="src/reserve.js?v=2"></script>
 <script defer src="src/chai.js"></script>
 <script defer src="src/walk.js"></script>
 <script defer src="src/title.js"></script>
 <script defer src="src/family.js"></script>
 <script defer src="src/talk.js"></script>
-<script defer src="src/ride.js"></script></body></html>
+<script defer src="src/ride.js?v=2"></script></body></html>
 

@@ -14,6 +14,8 @@ Choose **Start riding** in a WebGL 2 browser. No account or installation require
 | [![A cup of chai at a roadside stall](docs/chai.jpg)](docs/chai.jpg) | [![Fireworks above the Ganga](docs/banaras.jpg)](docs/banaras.jpg) |
 | **Chai break** · Park for a hot cup | **Banaras** · Catch the evening aarti |
 
+**Stuck?** Hold the brake past a full stop to reverse, then steer clear. Press Q or tap Dismount to explore on foot outside the connecting tunnels. Press R or tap Reset to return to the road.
+
 ### Try this on your first ride
 
 - **Find all 45 sunflower pins.** Each location has three. Ride close to collect one and refill your dog treats.
@@ -26,9 +28,10 @@ Choose **Start riding** in a WebGL 2 browser. No account or installation require
 | Action | Keyboard | Touch |
 | --- | --- | --- |
 | Pedal, steer and brake | W A S D or arrows | Hold the arrows |
+| Reverse | Hold S or Down after stopping | Hold the down arrow |
 | Sprint | Shift | Sprint |
 | Ring the bell | Space | Bell |
-| Walk or return to the bike | Q | Walk or return |
+| Walk or return to the bike | Q | Dismount or return |
 | Stop for chai | E near a stall | Chai |
 | Take a selfie | C | Camera |
 | Choose a city | M | City name |

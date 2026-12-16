@@ -2,7 +2,7 @@ let reserve=[];
 function reservePark(){
  reserve=[];
  if(!is(0,1,3,7,10,11,12,14))return;
- const mats=['safari','langur','salforest'].map((id,i)=>unique(new T.MeshBasicMaterial({map:art(id),alphaTest:[.76,.5,.44][i],side:T.DoubleSide})));
+ const mats=['safari','langur','salforest'].map((id,i)=>map!==10&&i!==1?null:unique(new T.MeshBasicMaterial({map:art(id),alphaTest:[.76,.5,.44][i],side:T.DoubleSide})));
  let bed=group(scene);
  function animal(i,s,d,w,lift=0){
  if(i<9)w*=[.71,.74,.76,.71,.83,.87,.88,.89,.85][i];let u=road(s)-width(s)-d,y=H(u,s)+lift+.025;

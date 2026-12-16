@@ -26,11 +26,11 @@ function hud(){radioUpdate();lastDistrict="";
  $('start').innerHTML=icon('play')+(save.visits.length?'Continue ride':'Start riding');
  $('choose').innerHTML=icon('map')+'Explore routes'
 }
-function clearInput(){keys={};drag=null;document.querySelectorAll('.down').forEach(o=>o.classList.remove('down'))}
+function clearInput(){brakeTime=reverseSpeed=0;keys={};drag=null;document.querySelectorAll('.down').forEach(o=>o.classList.remove('down'))}
 function msg(text,seconds=3){$('note').textContent=text;$('note').style.opacity=1;notice=time+seconds}
 function pausePanel(help=false){
  let options=btn('auto', 'Autopilot · '+(save.auto?'On':'Off'))+btn('low','Graphics · '+(save.low?'Light':'High'))+btn('dialogue','Voices · '+(save.dialogue===false?'Off':'On'));
- let keysList=mobile?[['Arrows','Ride or walk'],['Sprint','Run or pedal faster'],['Walk','Park or return'],['Chai','Stop for a cup'],['Treat','Feed a dog'],['Camera','Take a selfie'],['Drag','Orbit camera'],['City name','Travel']]:[['WASD','Ride or walk'],['Shift','Run or sprint'],['Q','Park or return'],['E','Chai or talk'],['F','Feed a dog'],['C','Take a selfie'],['Space','Ring bell'],['M','Travel'],['T','Autopilot'],['B','Radio  ·  + / − volume'],['P','Hide controls'],['R','Return to road']];
+ let keysList=mobile?[['Arrows','Ride or walk'],['Hold down','Brake then reverse'],['Sprint','Run or pedal faster'],['Dismount','Park or return'],['Chai','Stop for a cup'],['Treat','Feed a dog'],['Camera','Take a selfie'],['Drag','Orbit camera'],['City name','Travel']]:[['WASD','Ride or walk'],['Hold S / ↓','Brake then reverse'],['Shift','Run or sprint'],['Q','Park or return'],['E','Chai or talk'],['F','Feed a dog'],['C','Take a selfie'],['Space','Ring bell'],['M','Travel'],['T','Autopilot'],['B','Radio  ·  + / − volume'],['P','Hide controls'],['R','Return to road']];
  showPanel('<div class="eyebrow">पवन &nbsp; / &nbsp; '+(help?'Field guide':data()[0])+'</div><h2>'+(help?'How to ride':'A little breather')+'</h2><div class="options">'+options+'</div><div class="bindings">'+keysList.map(([key,desc])=>'<div><kbd>'+key+'</kbd>'+desc+'</div>').join('')+'</div><p>Find three brass sunflowers on each route. Each one adds a dog treat to your bag. Stop for chai to earn a postcard. Ring the bell to send a dog back to the roadside.</p><div class="row">'+btn('back',help?'Got it':'Resume','hot')+(help?'':btn('atlas','Routes')+btn('home','Title'))+'</div>',help?'help':'pause')
 }
 function showPanel(html,type){stopSpeech();
@@ -44,7 +44,36 @@ function home(){titleActive(true);stopSpeech();if(playingRequested)radioToggle()
  viewOnly=false;mode='home';clearInput();overlay.hidden=true;$('home').hidden=false;hud();writeSave();hushRoad();if(windVol)windVol.gain.value=0
 }
 function back(){let tea=mode==="postcard";lastDistrict="";mode=modeBefore;overlay.hidden=true;hud();writeSave();if(tea&&save.sound&&save.dialogue!==false){conversation=["R4"];voiceGap=time+.25}}
+// Decode only textures used by the destination. Share in-flight requests with fast travel.
+const decodedRoutes=new Set(), loadingRoutes=new Map(), texturesLoading=new Map();
+function prepareRoute(n){
+ if(decodedRoutes.has(n))return Promise.resolve();
+ if(loadingRoutes.has(n))return loadingRoutes.get(n);
+ const ids=['cloudart','groves','chaiShelf'];
+ if(n)ids.push('horizon');
+ if(![1,3,10,12].includes(n))ids.push('shops');
+ if([9,11,12].includes(n))ids.push('facades');
+ if(![2,4,5,9,11,13].includes(n))ids.push('neem');
+ if([0,3,7,10,14].includes(n))ids.push('blooms','tufts');
+ if([0,1,3,7,10,11,12,14].includes(n))ids.push('langur');
+ if(n===10)ids.push('safari','salforest');
+ if(n===9)ids.push('garland','ghatNight');
+ if([1,2,4,6].includes(n))ids.push('monuments');
+ if([1,3,5,10].includes(n))ids.push('heritage');
+ const task=Promise.all(ids.map(id=>{
+   if(!texturesLoading.has(id)){
+     const img=$(id);
+     img.src=img.dataset.src;
+     texturesLoading.set(id,img.decode().catch(err=>{texturesLoading.delete(id);throw err}));
+   }
+   return texturesLoading.get(id)
+ })).then(()=>decodedRoutes.add(n)).finally(()=>loadingRoutes.delete(n));
+ loadingRoutes.set(n,task);
+ return task
+}
+let retryAt=0,brakeTime=0,reverseSpeed=0;
 function loadRoute(n){
+ brakeTime=reverseSpeed=0;
  titleActive(false);resetDay();beginJourneyLeg();setup();discardAhead();clearScene();map=n;createRoute();mode='ride';viewOnly=false;$('home').hidden=overlay.hidden=true;
  z=0;speed=orbit=steer=lean=crank=wheelAngle=trip=0;range=5.19;angle=.152;since=time;autoAssist=true;stopped=false;
  save.city=n;if(!save.visits.includes(n))save.visits.push(n);writeSave();resetRide();physics(.001);hud();$('note').style.opacity=0;$('stamp').hidden=true;
@@ -53,9 +82,9 @@ function loadRoute(n){
 function go(n){
  if(busy)return;titleActive(false);busy=true;clearInput();mode='loading';overlay.hidden=true;
  $('load').innerHTML='<div><div class="eyebrow">Travelling to</div><h2>'+cities[n][0]+'</h2></div>';$('load').style.opacity=1;
- setTimeout(async()=>{try{await Promise.allSettled(Array.from(document.images,img=>img.decode()));loadRoute(n);for(let k=0;k<32;k++)pose(.016);physics(.001);render(.016);$('load').style.opacity=0}catch(e){console.error(e);$('load').textContent='This ride needs WebGL. Open it in Chrome or Edge with graphics acceleration enabled.'}finally{busy=false}},260)
+ setTimeout(async()=>{try{await prepareRoute(n);loadRoute(n);for(let k=0;k<32;k++)pose(.016);physics(.001);render(.016);$('load').style.opacity=0}catch(e){if(!decodedRoutes.has(n)){busy=false;home();$('load').style.opacity=0;alert('Could not download the scenery. Check your connection and try again.');return}console.error(e);$('load').textContent='This ride needs WebGL. Open it in Chrome or Edge with graphics acceleration enabled.'}finally{busy=false}},260)
 }
-function resetRide(){if(tea||walkState)return;if(speed||pet||locals.some(a=>a.until))dismissDogs();fall=0;x=road(-z);heading=atan2(road(3-z)-road(-z),3);speed=0;orbit=0;camYaw=heading;steer=0;lean=0;autoAssist=true;updateCamera(1)}
+function resetRide(){brakeTime=reverseSpeed=0;if(tea||walkState)return;if(speed||pet||locals.some(a=>a.until))dismissDogs();fall=0;x=road(-z);heading=atan2(road(3-z)-road(-z),3);speed=0;orbit=0;camYaw=heading;steer=0;lean=0;autoAssist=true;updateCamera(1)}
 function act(a){
  if(!a||busy)return;getAudio();
  if(a.startsWith('talk')){answer(a.slice(4));return}if(a.startsWith('ride')){go(+a.slice(4));return}
@@ -96,24 +125,34 @@ function physics(dt){if(pet&&time-pet.start<1.85&&!tea&&!walkState)speed*=Math.e
  let force=(pedal?(sprint?5.45:3.06):0)-(brake?7.2:0)-.32-.019*speed*speed-slope*4.7-(trail?speed*.25:0);
  if(save.auto&&map===10&&s>155&&s<551)force-=max(0,speed-5.2)*1.65;
  if(save.auto&&map===9&&-z>142&&-z<200)force-=max(0,speed-2.35)*1.62;speed=clamp(speed+force*dt,0,16.6);
+ if(brake && speed===0 && !keys.KeyW && !keys.ArrowUp){
+   brakeTime+=dt;
+   if(brakeTime>.38)reverseSpeed=min(2.25,reverseSpeed+dt*4.5)
+ }else brakeTime=reverseSpeed=0;
  let factor=1-Math.exp(-dt*6.7);
  steer=mix(steer,side,factor);
  let delta=steer*(1.31-.035*speed)*min(1,speed*.54);
+ if(reverseSpeed)delta=-steer*min(1,reverseSpeed*.7);
  if(side)autoAssist=false;else if(!autoAssist&&off<width(s)*.8&&cos(heading)>.72&&abs(steer)<.04)autoAssist=true;
  if(!side&&speed>.1&&(autoAssist||save.auto)&&off<width(s)+1.5){
  let aim=atan2(road(s+6)-x,6);if(cos(heading)>.32)delta+=clamp(atan2(sin(aim-heading),cos(aim-heading))*(map?2.1:4.1),-1.48,1.48)}
  heading+=dt*delta;
  lean=mix(lean,-clamp(delta*speed*.041,-.49,.49),1-Math.exp(-dt*5));
- let d=speed*dt,xx=x+sin(heading)*d,zz=z-cos(heading)*d;
+ let d=(speed-reverseSpeed)*dt,xx=x+sin(heading)*d,zz=z-cos(heading)*d;
  if(inLink(-zz))xx=clamp(xx,road(-zz)-3.33,road(-zz)+3.33);if(!inLink(-zz)&&!map&&pool(xx,-zz)<1.38&&abs(xx-road(-zz))>width(-zz)+.56){impact(true);xx=x;zz=z;speed*=.92}if(abs(xx)>153||waterfront&&xx>road(-zz)+shore(-zz)-.47){impact(true);xx=x;zz=z;speed*=.93}
  if(!inLink(-zz))for(let [a,b,w,h] of solid)if(abs(zz-b)<h&&abs(xx-a)<w){
  if(abs(x-a)>=w)xx=x;else if(abs(z-b)>=h)zz=z;else continue;impact();speed*=.964
  }
+ zz=min(72,zz);
  let actual=Math.hypot(xx-x,zz-z);
  if(actual<.001&&d>.007){heading+=dt*(side||1)*.71}
  x=xx;z=zz;
- if(z<-425&&(!ahead||!ahead.ready&&time>=ahead.next)){buildNext();ahead.next=time+.33}if(z<=-loop)crossBorder();if(z>72){z=72;heading=0;speed=0}
- wheelAngle-=actual/.353;crank-=pedal?(speed*.59+1.24)*dt:0;
+ if(z<-110&&!decodedRoutes.has(nextCity())&&!loadingRoutes.has(nextCity())&&time>=retryAt)prepareRoute(nextCity()).catch(()=>{retryAt=time+2});
+ if(z<-425&&decodedRoutes.has(nextCity())&&(!ahead||!ahead.ready&&time>=ahead.next)){buildNext();ahead.next=time+.33}if(z<=-loop){
+   if(decodedRoutes.has(nextCity()))crossBorder();
+   else{z=-loop+.01;speed=0;if(time>notice)msg('Loading the next city…',2)}
+ }if(z>=72){z=72;heading=0;speed=reverseSpeed=0}
+ wheelAngle-=(reverseSpeed?-actual:actual)/.353;crank-=pedal?(speed*.59+1.24)*dt:0;
  save.distance+=actual;trip+=actual;
  let rough=map===0||trail||is(7,9,10),bob=rideWear(dt)+(rough?.012:.005)*sin(trip*5)*min(speed/3,1);
  bike.position.set(x,H(x,-z)+.028+bob,z);bike.rotation.order='YXZ';bike.rotation.set(Math.atan(slope),-heading,lean+.013*sin(crank)*min(speed,1),'YXZ');
@@ -149,11 +188,12 @@ function animate(ms){
  if(mode!=='ride'||document.hidden)return;
  time+=dt;tick.value=time;
  physics(dt);render(dt);speechTick(dt);
- hudText('km',Math.round((speed+walkSpeed)*3.6));let arc=((speed+walkSpeed)*16.76).toFixed(1)+' 400';if($('arc').getAttribute('stroke-dasharray')!==arc)$('arc').setAttribute('stroke-dasharray',arc);hudText('trip',trip<1000?Math.round(trip)+' m':(trip/1000).toFixed(2)+' km');
+ hudText('km',Math.round((speed+walkSpeed+reverseSpeed)*3.6));let arc=((speed+walkSpeed+reverseSpeed)*16.76).toFixed(1)+' 400';if($('arc').getAttribute('stroke-dasharray')!==arc)$('arc').setAttribute('stroke-dasharray',arc);hudText('trip',trip<1000?Math.round(trip)+' m':(trip/1000).toFixed(2)+' km');
+ if(!walkState&&!tea&&reverseSpeed&&time>notice)msg(mobile?'Reversing · Steer with the arrows':'Reversing · A / D to steer',.35);
  $('rideHelp').style.opacity=time-since<9?1:0;
  $('splash').style.opacity=time-since<1.2?1:0;
  if(time>notice)$('note').style.opacity=0;
- stopped=!tea&&!!closestChai()&&fall<=0;social();$('stamp').hidden=!stopped&&!personNear;hudText('stamp',stopped?(mobile?'Stop for chai':'Stop for chai · E'):(mobile?'Talk':'Talk · E'));hudText('walk',walkState?(walkState.back?'Returning…':mobile?'Bike':'Bike · Q'):mobile?'Walk':'Walk · Q');$('walk').disabled=inLink(-z);
+ stopped=!tea&&!!closestChai()&&fall<=0;social();$('stamp').hidden=!stopped&&!personNear;hudText('stamp',stopped?(mobile?'Stop for chai':'Stop for chai · E'):(mobile?'Talk':'Talk · E'));hudText('walk',walkState?(walkState.back?'Returning…':mobile?'Bike':'Bike · Q'):mobile?'Dismount':'Dismount · Q');$('walk').disabled=inLink(-z);
  
  if(time>saveTimer){writeSave();saveTimer=time+5}
 }
